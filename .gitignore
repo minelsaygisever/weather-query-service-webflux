@@ -39,6 +39,7 @@ build/
 *.db3
 *.s3db
 *.sl3
+*.mv.db
 
 ### OS Junk ###
 .DS_Store
