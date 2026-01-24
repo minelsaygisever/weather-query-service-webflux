@@ -1,6 +1,6 @@
 package com.minelsaygisever.weatherqueryservicewebflux.repository;
 
-import com.minelsaygisever.weatherqueryservicewebflux.entity.WeatherQuery;
+import com.minelsaygisever.weatherqueryservicewebflux.model.entity.WeatherQuery;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
