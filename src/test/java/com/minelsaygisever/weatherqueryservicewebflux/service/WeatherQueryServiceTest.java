@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -24,11 +25,14 @@ class WeatherQueryServiceTest {
     @Mock
     private WeatherDataProvider provider2; // Mock Provider 2
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private WeatherQueryService weatherQueryService;
 
     @BeforeEach
     void setUp() {
-        weatherQueryService = new WeatherQueryService(List.of(provider1, provider2));
+        weatherQueryService = new WeatherQueryService(List.of(provider1, provider2), eventPublisher);
     }
 
     // SCENARIO 1: Everything is fine, both providers returned data.

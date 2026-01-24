@@ -8,8 +8,11 @@ import java.time.LocalDateTime;
 
 @Table("weather_queries")
 public record WeatherQuery(
-        @Id Integer id,
+        @Id
+        @Column("id")
+        Integer id,
 
+        @Column("location")
         String location,
 
         @Column("service_1_temperature")
