@@ -1,0 +1,13 @@
+services:
+  weather-service:
+    build: .
+    container_name: weather-webflux-container
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      - ./weather_data:/app/data
+    environment:
+      - SPRING_R2DBC_URL=r2dbc:h2:file:///./data/weather_db?options=DB_CLOSE_DELAY=-1
+    restart: unless-stopped
