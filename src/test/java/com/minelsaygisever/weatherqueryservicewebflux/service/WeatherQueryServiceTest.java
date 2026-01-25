@@ -2,12 +2,14 @@ package com.minelsaygisever.weatherqueryservicewebflux.service;
 
 import com.minelsaygisever.weatherqueryservicewebflux.exception.WeatherCalculationException;
 import com.minelsaygisever.weatherqueryservicewebflux.model.dto.WeatherResponse;
+import com.minelsaygisever.weatherqueryservicewebflux.repository.WeatherQueryRepository;
 import com.minelsaygisever.weatherqueryservicewebflux.service.provider.WeatherDataProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -24,11 +26,21 @@ class WeatherQueryServiceTest {
     @Mock
     private WeatherDataProvider provider2; // Mock Provider 2
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
+    @Mock
+    private WeatherQueryRepository weatherQueryRepository;
+
     private WeatherQueryService weatherQueryService;
 
     @BeforeEach
     void setUp() {
-        weatherQueryService = new WeatherQueryService(List.of(provider1, provider2));
+        weatherQueryService = new WeatherQueryService(
+                List.of(provider1, provider2),
+                eventPublisher,
+                weatherQueryRepository
+        );
     }
 
     // SCENARIO 1: Everything is fine, both providers returned data.
