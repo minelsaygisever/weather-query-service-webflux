@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.minelsaygisever</groupId>
     <artifactId>weather-query-service-webflux</artifactId>
-    <version>0.3</version>
+    <version>0.4</version>
     <name>weather-query-service-webflux</name>
     <description>Reactive Weather Aggregation Service implemented with Spring WebFlux</description>
     <url/>
@@ -94,6 +94,15 @@
             <artifactId>wiremock-spring-boot</artifactId>
             <version>4.0.9</version>
             <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
     </dependencies>
 
