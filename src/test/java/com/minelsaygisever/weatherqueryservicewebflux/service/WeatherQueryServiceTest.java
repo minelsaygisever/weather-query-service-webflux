@@ -2,6 +2,7 @@ package com.minelsaygisever.weatherqueryservicewebflux.service;
 
 import com.minelsaygisever.weatherqueryservicewebflux.exception.WeatherCalculationException;
 import com.minelsaygisever.weatherqueryservicewebflux.model.dto.WeatherResponse;
+import com.minelsaygisever.weatherqueryservicewebflux.repository.WeatherQueryRepository;
 import com.minelsaygisever.weatherqueryservicewebflux.service.provider.WeatherDataProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,11 +29,18 @@ class WeatherQueryServiceTest {
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
+    @Mock
+    private WeatherQueryRepository weatherQueryRepository;
+
     private WeatherQueryService weatherQueryService;
 
     @BeforeEach
     void setUp() {
-        weatherQueryService = new WeatherQueryService(List.of(provider1, provider2), eventPublisher);
+        weatherQueryService = new WeatherQueryService(
+                List.of(provider1, provider2),
+                eventPublisher,
+                weatherQueryRepository
+        );
     }
 
     // SCENARIO 1: Everything is fine, both providers returned data.

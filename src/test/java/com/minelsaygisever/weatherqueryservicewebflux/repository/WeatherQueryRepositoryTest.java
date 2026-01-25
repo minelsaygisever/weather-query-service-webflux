@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.r2dbc.test.autoconfigure.DataR2dbcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.r2dbc.core.DatabaseClient;
 import reactor.core.publisher.Hooks;
 import reactor.test.StepVerifier;
@@ -73,11 +76,33 @@ class WeatherQueryRepositoryTest {
         repository.save(q3).block();
 
         // When
-        var result = repository.findByLocation("Istanbul");
+        var result = repository.findByLocation("Istanbul", Pageable.unpaged());
 
         // Then
         StepVerifier.create(result)
                 .expectNextCount(2)
+                .verifyComplete();
+    }
+
+    @Test
+    void findAllBy_ShouldReturnSortedAndPagedResults() {
+        // Given
+        WeatherQuery oldQuery = new WeatherQuery(null, "Istanbul", 10.0, 10.0, 1, LocalDateTime.now().minusHours(2));
+        WeatherQuery midQuery = new WeatherQuery(null, "Ankara", 20.0, 20.0, 1, LocalDateTime.now().minusHours(1));
+        WeatherQuery newQuery = new WeatherQuery(null, "Izmir", 30.0, 30.0, 1, LocalDateTime.now());
+
+        repository.save(oldQuery).block();
+        repository.save(midQuery).block();
+        repository.save(newQuery).block();
+
+        // When
+        Pageable pageable = PageRequest.of(0, 2, Sort.by(Sort.Direction.DESC, "createdAt"));
+        var result = repository.findAllBy(pageable);
+
+        // Then
+        StepVerifier.create(result)
+                .expectNextMatches(q -> q.location().equals("Izmir")) // The newest (Izmir)
+                .expectNextMatches(q -> q.location().equals("Ankara")) // Next (Ankara)
                 .verifyComplete();
     }
 }
