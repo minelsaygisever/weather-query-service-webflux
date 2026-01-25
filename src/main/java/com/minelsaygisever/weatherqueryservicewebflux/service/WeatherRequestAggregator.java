@@ -1,6 +1,7 @@
 package com.minelsaygisever.weatherqueryservicewebflux.service;
 
 import com.minelsaygisever.weatherqueryservicewebflux.model.dto.WeatherResponse;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,6 +31,8 @@ public class WeatherRequestAggregator {
 
     @Value("${weather.aggregator.batch-timeout-seconds}")
     private long batchTimeoutSeconds;
+
+    private final MeterRegistry meterRegistry;
 
     /**
      *
@@ -115,6 +118,9 @@ public class WeatherRequestAggregator {
 
             int finalCount = counter.get();
             log.info("Executing batch for {} due to {}. Batch size: {}", locationKey, reason, finalCount);
+
+            meterRegistry.summary("weather.aggregator.batch.size", "reason", reason, "location", locationKey)
+                    .record(finalCount);
 
             try {
                 // fetch the data and send it to Sink

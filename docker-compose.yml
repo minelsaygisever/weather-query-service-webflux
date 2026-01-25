@@ -11,3 +11,24 @@ services:
     environment:
       - SPRING_R2DBC_URL=r2dbc:h2:file:///./data/weather_db?options=DB_CLOSE_DELAY=-1
     restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: weather_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - weather-service
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: weather_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus

@@ -1,6 +1,7 @@
 package com.minelsaygisever.weatherqueryservicewebflux.service;
 
 import com.minelsaygisever.weatherqueryservicewebflux.model.dto.WeatherResponse;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -21,7 +22,7 @@ class WeatherRequestAggregatorTest {
 
     @BeforeEach
     void setUp() {
-        aggregator = new WeatherRequestAggregator();
+        aggregator = new WeatherRequestAggregator(new SimpleMeterRegistry());
         ReflectionTestUtils.setField(aggregator, "maxBatchSize", 3);
         ReflectionTestUtils.setField(aggregator, "batchTimeoutSeconds", 5L);
     }
