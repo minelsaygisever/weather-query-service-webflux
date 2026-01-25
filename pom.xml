@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.minelsaygisever</groupId>
     <artifactId>weather-query-service-webflux</artifactId>
-    <version>0.2</version>
+    <version>0.3</version>
     <name>weather-query-service-webflux</name>
     <description>Reactive Weather Aggregation Service implemented with Spring WebFlux</description>
     <url/>

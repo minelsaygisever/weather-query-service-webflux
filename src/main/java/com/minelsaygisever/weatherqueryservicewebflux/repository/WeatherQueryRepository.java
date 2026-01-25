@@ -8,6 +8,6 @@ import reactor.core.publisher.Flux;
 
 @Repository
 public interface WeatherQueryRepository extends R2dbcRepository<WeatherQuery, Integer> {
-    Flux<WeatherQuery> findByLocation(String location, Pageable pageable);
+    Flux<WeatherQuery> findByLocationIgnoreCase(String location, Pageable pageable);
     Flux<WeatherQuery> findAllBy(Pageable pageable);
 }

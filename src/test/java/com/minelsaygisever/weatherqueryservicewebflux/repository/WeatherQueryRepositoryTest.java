@@ -76,7 +76,7 @@ class WeatherQueryRepositoryTest {
         repository.save(q3).block();
 
         // When
-        var result = repository.findByLocation("Istanbul", Pageable.unpaged());
+        var result = repository.findByLocationIgnoreCase("Istanbul", Pageable.unpaged());
 
         // Then
         StepVerifier.create(result)

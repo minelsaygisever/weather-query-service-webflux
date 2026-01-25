@@ -14,7 +14,9 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.util.List;
+import java.util.function.Function;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,6 +34,9 @@ class WeatherQueryServiceTest {
     @Mock
     private WeatherQueryRepository weatherQueryRepository;
 
+    @Mock
+    private WeatherRequestAggregator weatherRequestAggregator;
+
     private WeatherQueryService weatherQueryService;
 
     @BeforeEach
@@ -39,14 +44,33 @@ class WeatherQueryServiceTest {
         weatherQueryService = new WeatherQueryService(
                 List.of(provider1, provider2),
                 eventPublisher,
-                weatherQueryRepository
+                weatherQueryRepository,
+                weatherRequestAggregator
         );
+    }
+
+    /**
+     * HELPER METHOD:
+     * Puts the Aggregator into "Pass-Through" mode.
+     * When the Service calls the Aggregator,
+     * the Aggregator immediately executes the "fetcher" function without delay.
+     */
+    private void mockAggregatorToExecuteImmediately() {
+        when(weatherRequestAggregator.getAggregatedWeather(any(), any()))
+                .thenAnswer(invocation -> {
+                    Function<Integer, Mono<WeatherResponse>> fetcher = invocation.getArgument(1);
+
+                    // run the function immediately (assuming batch size = 1)
+                    return fetcher.apply(1);
+                });
     }
 
     // SCENARIO 1: Everything is fine, both providers returned data.
     // Expected: (10 + 20) / 2 = 15.0 should be returned.
     @Test
     void getWeather_WhenAllProvidersReturnData_ShouldReturnAverage() {
+        mockAggregatorToExecuteImmediately();
+
         when(provider1.getPriority()).thenReturn(1);
         when(provider1.getCurrentTemperature("Istanbul")).thenReturn(Mono.just(10.0));
 
@@ -67,6 +91,8 @@ class WeatherQueryServiceTest {
     // Expectation: Should only return the data from Provider 1 (10.0). Average = 10.0
     @Test
     void getWeather_WhenOneProviderFails_ShouldReturnAvailableData() {
+        mockAggregatorToExecuteImmediately();
+
         when(provider1.getPriority()).thenReturn(1);
         when(provider1.getCurrentTemperature("Istanbul")).thenReturn(Mono.just(10.0));
 
@@ -83,6 +109,8 @@ class WeatherQueryServiceTest {
     // Expectation: Should throw a WeatherCalculationException.
     @Test
     void getWeather_WhenAllProvidersFail_ShouldThrowException() {
+        mockAggregatorToExecuteImmediately();
+
         when(provider1.getCurrentTemperature("Istanbul")).thenReturn(Mono.empty());
         when(provider2.getCurrentTemperature("Istanbul")).thenReturn(Mono.empty());
 
