@@ -29,9 +29,17 @@ public class WeatherQueryService {
     private final List<WeatherDataProvider> weatherProviders;
     private final ApplicationEventPublisher eventPublisher;
     private final WeatherQueryRepository weatherQueryRepository;
+    private final WeatherRequestAggregator weatherRequestAggregator;
 
     public Mono<WeatherResponse> getWeather(String location) {
-        log.info("Getting weather for {} using {} providers", location, weatherProviders.size());
+        return weatherRequestAggregator.getAggregatedWeather(
+                location,
+                batchSize -> fetchWeatherInternal(location, batchSize)
+        );
+    }
+
+    private Mono<WeatherResponse> fetchWeatherInternal(String location, int batchSize) {
+        log.info("Fetching fresh weather data for {} (Aggregated requests: {})", location, batchSize);
 
         return Flux.fromIterable(weatherProviders)
                 .flatMap(provider -> provider.getCurrentTemperature(location)
@@ -51,7 +59,7 @@ public class WeatherQueryService {
                             location,
                             results.get(1),
                             results.get(2),
-                            1, // TODO: Change after batch implementation
+                            batchSize,
                             LocalDateTime.now()
                     );
 
@@ -65,7 +73,7 @@ public class WeatherQueryService {
         Flux<WeatherQuery> queryFlux;
 
         if (location != null && !location.isBlank()) {
-            queryFlux = weatherQueryRepository.findByLocation(location, pageable);
+            queryFlux = weatherQueryRepository.findByLocationIgnoreCase(location, pageable);
         } else {
             queryFlux = weatherQueryRepository.findAllBy(pageable);
         }
